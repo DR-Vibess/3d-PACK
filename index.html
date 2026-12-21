@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D-PACK — 1,200 Game-Ready Open-World 3D Characters</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F59E0B'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='26' fill='%230C1016'%3E3D%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="Explore, preview in real-time WebGL 3D, filter, and download 1,200 procedural game-ready glTF 2.0 (.glb) characters: 400 monsters, 200 cute &amp; domestic animals, and 600 humanoids." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">3D</div>
+      <div>
+        <h1>3D-PACK <span class="brand-sub">Open-World Asset Studio</span></h1>
+        <p class="brand-meta" id="pack-meta">Loading 1,200 glTF 2.0 (.glb) characters &bull; 50&times;50 km World + 25 km Sea</p>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist" aria-label="Primary Views">
+      <button class="nav-tab active" data-view="studio" id="tab-studio" role="tab" aria-selected="true">3D Studio</button>
+      <button class="nav-tab" data-view="world" id="tab-world" role="tab" aria-selected="false">World Map</button>
+      <button class="nav-tab" data-view="pipeline" id="tab-pipeline" role="tab" aria-selected="false">Pipeline &amp; Specs</button>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn btn-ghost" href="./catalog/characters.json" download id="btn-dl-json">JSON</a>
+      <a class="btn btn-ghost" href="./catalog/characters.csv" download id="btn-dl-csv">CSV</a>
+      <a class="btn btn-ghost" href="https://github.com/DR-Vibess/3d-PACK" target="_blank" rel="noopener" id="btn-repo">GitHub</a>
+      <a class="btn btn-primary" href="https://github.com/DR-Vibess/3d-PACK/releases/download/v1.0.0/3d-pack-complete-1200.zip" target="_blank" rel="noopener" id="btn-dl-zip">Download Full ZIP</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= 3D ASSET STUDIO VIEW ================= -->
+    <section class="view active" id="view-studio">
+      <div class="studio-grid">
+        <!-- Left Rail: Search, Filters & Character List -->
+        <aside class="panel browser-panel" aria-label="Character Catalog Browser">
+          <div class="panel-header">
+            <div class="search-wrap">
+              <input type="search" id="search-input" placeholder="Search 1,200 characters (dragon, horse, camera...)" autocomplete="off" />
+            </div>
+            <div class="cat-pills" id="cat-pills">
+              <button class="pill active" data-super="ALL">All <span id="cnt-all">1200</span></button>
+              <button class="pill" data-super="Monster">Monsters <span id="cnt-mon">400</span></button>
+              <button class="pill" data-super="Animal">Animals <span id="cnt-ani">200</span></button>
+              <button class="pill" data-super="Humanoid">Humanoids <span id="cnt-hum">600</span></button>
+            </div>
+            <div class="filter-row">
+              <select id="filter-sub" aria-label="Sub-category filter">
+                <option value="">All Sub-Categories</option>
+              </select>
+              <select id="filter-biome" aria-label="Biome filter">
+                <option value="">All Biomes</option>
+              </select>
+            </div>
+            <div class="filter-row">
+              <select id="filter-size" aria-label="Size filter">
+                <option value="">All Sizes</option>
+                <option value="Tiny">Tiny</option>
+                <option value="Small">Small</option>
+                <option value="Medium">Medium</option>
+                <option value="Large">Large</option>
+                <option value="Giant">Giant</option>
+              </select>
+              <select id="filter-move" aria-label="Movement filter">
+                <option value="">All Movement</option>
+              </select>
+            </div>
+            <div class="list-status">
+              <span id="filtered-count">Showing 0 characters</span>
+              <button class="link-btn" id="btn-reset-filters">Reset</button>
+            </div>
+          </div>
+
+          <div class="char-list" id="char-list" role="listbox" aria-label="Character list"></div>
+          <div class="pagination" id="pagination">
+            <button class="btn btn-sm btn-ghost" id="btn-prev-page">&larr; Prev</button>
+            <span id="page-label">1 / 1</span>
+            <button class="btn btn-sm btn-ghost" id="btn-next-page">Next &rarr;</button>
+          </div>
+        </aside>
+
+        <!-- Center Stage: Real-time Three.js WebGL Viewport -->
+        <section class="viewport-column" aria-label="3D Model Preview Stage">
+          <div class="viewport-card">
+            <div class="viewport-hud-top">
+              <div>
+                <div class="hud-id-row">
+                  <span class="mono badge" id="hud-id">HUM_0501</span>
+                  <span class="badge badge-teal" id="hud-cat">Modern &amp; Camera-Head</span>
+                  <span class="badge badge-amber" id="hud-size">Medium</span>
+                </div>
+                <h2 id="hud-name">Select a character</h2>
+              </div>
+              <div class="hud-actions">
+                <a class="btn btn-primary btn-sm" id="btn-dl-glb" href="#" download>Download .GLB</a>
+              </div>
+            </div>
+
+            <div class="canvas-wrap" id="canvas-wrap">
+              <canvas id="gl-canvas"></canvas>
+              <div class="loading-overlay hidden" id="loading-overlay">
+                <div class="spinner"></div>
+                <span>Loading GLB&hellip;</span>
+              </div>
+              <div class="hud-metrics" id="hud-metrics">
+                <span><strong id="stat-tris">0</strong> tris</span>
+                <span><strong id="stat-verts">0</strong> verts</span>
+                <span><strong id="stat-dims">0 &times; 0 &times; 0 m</strong></span>
+                <span><strong id="stat-nodes">0</strong> nodes</span>
+                <span><strong id="stat-kb">0 KB</strong></span>
+              </div>
+            </div>
+
+            <div class="viewport-toolbar">
+              <div class="tool-group">
+                <button class="tool-btn active" id="btn-anim" title="Toggle Idle Animation">Anim</button>
+                <button class="tool-btn active" id="btn-rotate" title="Toggle Auto-Rotate">Orbit</button>
+                <button class="tool-btn active" id="btn-grid" title="Toggle Ground Grid">Grid</button>
+                <button class="tool-btn" id="btn-wire" title="Toggle Wireframe">Wire</button>
+                <button class="tool-btn" id="btn-scale-ref" title="Toggle 1.8m Human Reference Pillar">1.8m Ref</button>
+                <button class="tool-btn" id="btn-cam-reset" title="Reset Camera">Reset Cam</button>
+              </div>
+              <div class="tool-group">
+                <label class="lighting-label" for="lighting-select">Env</label>
+                <select id="lighting-select" aria-label="Lighting preset">
+                  <option value="studio">Studio Neutral</option>
+                  <option value="daylight">Sunlit Plains</option>
+                  <option value="volcanic">Volcanic Caldera</option>
+                  <option value="deepsea">Deep Sea Abyss</option>
+                  <option value="dusk">Twilight Dusk</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="featured-strip">
+            <span class="strip-label">Quick Showcase</span>
+            <div class="featured-chips" id="featured-chips"></div>
+          </div>
+        </section>
+
+        <!-- Right Rail: Metadata Inspector -->
+        <aside class="panel inspector-panel" aria-label="Character Inspector">
+          <div class="inspector-scroll" id="inspector-body">
+            <h3>Asset Specification</h3>
+            <p class="desc-text" id="ins-desc"></p>
+
+            <dl class="spec-grid" id="ins-specs"></dl>
+
+            <h4>PBR Color Palette <span class="hint">(click to copy)</span></h4>
+            <div class="swatch-row" id="ins-swatches"></div>
+
+            <h4>Biomes &amp; Spawn Zone</h4>
+            <div class="tag-row" id="ins-biomes"></div>
+            <p class="spawn-note" id="ins-spawn"></p>
+
+            <h4>Tags</h4>
+            <div class="tag-row" id="ins-tags"></div>
+
+            <h4>Articulated Node Hierarchy <span class="hint" id="ins-node-count"></span></h4>
+            <div class="node-tree mono" id="ins-nodes"></div>
+
+            <h4>Engine Import Snippet</h4>
+            <div class="snippet-tabs" id="snippet-tabs">
+              <button class="snip-tab active" data-lang="unity">Unity</button>
+              <button class="snip-tab" data-lang="godot">Godot 4</button>
+              <button class="snip-tab" data-lang="unreal">Unreal 5</button>
+              <button class="snip-tab" data-lang="blender">Blender</button>
+              <button class="snip-tab" data-lang="three">Three.js</button>
+            </div>
+            <pre class="code-box mono" id="snippet-code"></pre>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= WORLD MAP VIEW ================= -->
+    <section class="view" id="view-world">
+      <div class="world-layout">
+        <div class="panel world-map-card">
+          <div class="section-head">
+            <div>
+              <h2>World Spawn Distribution &mdash; 50&times;50 km Landmass + 25 km Ocean Ring</h2>
+              <p>Total playable span: 100&times;100 km. Click any biome zone to jump into the 3D Studio filtered to creatures &amp; NPCs living there.</p>
+            </div>
+          </div>
+          <svg viewBox="0 0 800 560" class="world-svg" id="world-svg" aria-label="Interactive biome spawn map">
+            <!-- Ocean rings -->
+            <rect x="0" y="0" width="800" height="560" fill="#0B1F2E" />
+            <circle cx="400" cy="280" r="268" fill="#102C40" stroke="#1E4D6B" stroke-width="1.5" class="biome-shape" data-biome="Deep Abyssal Sea" />
+            <circle cx="400" cy="280" r="228" fill="#153E57" stroke="#266385" stroke-width="1.5" class="biome-shape" data-biome="Open Ocean" />
+            <circle cx="400" cy="280" r="192" fill="#1A586E" stroke="#2C8299" stroke-width="1.5" class="biome-shape" data-biome="Coastal Shallows" />
+            <!-- Coral Reef Arc -->
+            <path d="M 248 395 A 192 192 0 0 0 560 390 L 520 355 A 145 145 0 0 1 285 360 Z" fill="#2A7B7B" opacity="0.8" class="biome-shape" data-biome="Coral Reefs" />
+            <!-- Frozen Fjord Arc -->
+            <path d="M 270 120 A 192 192 0 0 1 530 120 L 495 162 A 145 145 0 0 0 305 162 Z" fill="#6398B5" opacity="0.72" class="biome-shape" data-biome="Frozen Fjord" />
+            <!-- 50x50 km Main Island -->
+            <rect x="255" y="135" width="290" height="290" rx="44" fill="#3A5936" stroke="#7A9E65" stroke-width="2" />
+            <!-- Quadrant Biomes -->
+            <path d="M 255 180 Q 255 135 300 135 L 400 135 L 400 280 L 255 280 Z" fill="#2E5431" class="biome-shape" data-biome="Ancient Forest" />
+            <path d="M 300 135 L 500 135 Q 545 135 545 180 L 545 200 L 255 200 Z" fill="#7D99AD" opacity="0.85" class="biome-shape" data-biome="Frost Tundra" />
+            <path d="M 400 190 L 545 190 L 545 280 L 400 280 Z" fill="#63322A" class="biome-shape" data-biome="Volcanic Peaks" />
+            <path d="M 255 280 L 400 280 L 400 425 L 300 425 Q 255 425 255 380 Z" fill="#365947" class="biome-shape" data-biome="Emerald Swamp" />
+            <path d="M 400 280 L 545 280 L 545 380 Q 545 425 500 425 L 400 425 Z" fill="#B58E52" class="biome-shape" data-biome="Sunlit Desert" />
+            <!-- Central Golden Plains -->
+            <circle cx="400" cy="280" r="68" fill="#A1934A" stroke="#E0CA6E" stroke-width="1.5" class="biome-shape" data-biome="Golden Plains" />
+            <!-- Feature markers -->
+            <circle cx="358" cy="306" r="14" fill="#D98A3C" stroke="#FFF2D6" stroke-width="1.5" class="biome-shape" data-biome="Village & Farmlands" />
+            <circle cx="436" cy="252" r="18" fill="#5D6B7A" stroke="#E6EDF3" stroke-width="1.5" class="biome-shape" data-biome="Ruined Citadel" />
+            <circle cx="478" cy="316" r="15" fill="#189AB4" stroke="#75E6DA" stroke-width="1.5" class="biome-shape" data-biome="Neon Outpost" />
+            <circle cx="348" cy="212" r="16" fill="#55A5D9" stroke="#E8F6FF" stroke-width="1.5" stroke-dasharray="4 3" class="biome-shape" data-biome="Sky Isles" />
+            <circle cx="458" cy="222" r="12" fill="#2A5878" stroke="#69FFF7" stroke-width="1.5" class="biome-shape" data-biome="Crystal Caverns" />
+            <!-- Labels -->
+            <g class="map-labels" pointer-events="none">
+              <text x="400" y="34" text-anchor="middle">DEEP ABYSSAL SEA (18&ndash;25 km offshore)</text>
+              <text x="400" y="72" text-anchor="middle">OPEN OCEAN (8&ndash;18 km)</text>
+              <text x="400" y="108" text-anchor="middle">FROZEN FJORD</text>
+              <text x="400" y="168" text-anchor="middle">FROST TUNDRA</text>
+              <text x="320" y="246" text-anchor="middle">ANCIENT FOREST</text>
+              <text x="488" y="248" text-anchor="middle">VOLCANIC</text>
+              <text x="325" y="366" text-anchor="middle">EMERALD SWAMP</text>
+              <text x="478" y="378" text-anchor="middle">SUNLIT DESERT</text>
+              <text x="400" y="284" text-anchor="middle" fill="#1A1A1A" font-weight="700">PLAINS</text>
+              <text x="400" y="454" text-anchor="middle">CORAL REEFS &amp; COASTAL SHALLOWS</text>
+              <text x="400" y="514" text-anchor="middle">COASTAL RING &bull; 100&times;100 km TOTAL EXTENT</text>
+            </g>
+          </svg>
+        </div>
+
+        <aside class="panel biome-list-panel">
+          <h3>Biome Population</h3>
+          <div class="biome-cards" id="biome-cards"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= PIPELINE & SPECS VIEW ================= -->
+    <section class="view" id="view-pipeline">
+      <div class="pipeline-grid">
+        <div class="panel spec-card">
+          <h2>Pack Overview &amp; Technical Standards</h2>
+          <div class="kpi-row" id="pipeline-kpis"></div>
+          <ul class="check-list">
+            <li><strong>Format:</strong> Binary glTF 2.0 (<code>.glb</code>), spec-validated header, chunks &amp; accessors</li>
+            <li><strong>Orientation:</strong> Right-handed Y-up (<code>+Y</code> up, <code>+Z</code> forward), meters</li>
+            <li><strong>Foot-Origin Alignment:</strong> Exact bounding-box <code>min.y = 0.0</code> on all 1,200 models</li>
+            <li><strong>PBR Materials:</strong> Metallic-Roughness with emissive glows (eyes, runes, visors, tally lights, bioluminescence)</li>
+            <li><strong>Articulated Hierarchies:</strong> Named nodes (<code>Root</code>, <code>Hips</code>, <code>Torso</code>, <code>Head</code>, <code>Arm_L/R</code>, <code>Leg_L/R</code>, <code>Wing_L/R</code>, <code>Tail_0</code>, <code>Tentacle_0..7</code>)</li>
+            <li><strong>Embedded Animations:</strong> Lightweight <code>Idle</code> TRS clip in every <code>.glb</code> (breathing, wing flap, tail wag, bob)</li>
+          </ul>
+        </div>
+
+        <div class="panel spec-card">
+          <h2>Reusable Python Generator CLI</h2>
+          <p class="desc-text">Tweak counts, seeds, proportions, or color palettes and export new characters or custom variants anytime:</p>
+          <pre class="code-box mono"># Regenerate the entire 1,200-character pack
+python3 generator/generate_pack.py \
+  --out . --monsters 400 --animals 200 --humanoids 600 --seed 42
+
+# Export a custom recolored/rescaled variant of any ID
+python3 generator/generate_pack.py \
+  --out ./custom --variant-of HUM_0501 \
+  --name "Neon Cinema Hero" --height 2.05 \
+  --primary "#1D3557" --accent "#FF4D6D" --emissive "#00F5D4"
+
+# Verify &amp; render studio Cycles previews in Blender 4.x headless
+blender --background --python generator/blender_verify.py -- \
+  --models models/monsters/flying/mon_0201_obsidian_wyvern.glb \
+  --render-out /tmp/preview.png</pre>
+
+          <h3>Blender MCP Integration</h3>
+          <p class="desc-text">Configured with <code>mezallastudio/antigravity-blender-mcp</code> (17 Blender MCP tools + headless <code>bpy</code> skill) for post-processing, sculpting, decimation, texture baking, and FBX/OBJ/USDZ re-exports.</p>
+        </div>
+
+        <div class="panel spec-card full-span">
+          <h2>Category Breakdown</h2>
+          <div class="breakdown-bars" id="breakdown-bars"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
