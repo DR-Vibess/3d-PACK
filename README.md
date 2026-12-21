@@ -6,15 +6,17 @@ A complete, deterministic, game-ready **1,200-character glTF 2.0 (`.glb`) asset 
 
 ## Downloads & Links
 
-- **Complete Pack ZIP (all 1,200 `.glb` files + catalogs + generator + website):**
-  [`3d-pack-complete-1200.zip` (GitHub Release v1.0.0)](https://github.com/DR-Vibess/3d-PACK/releases/download/v1.0.0/3d-pack-complete-1200.zip)
-- **Interactive 3D Preview Studio:**
-  Open [`index.html`](./index.html) via any static server (`python3 -m http.server 8000`) or GitHub Pages.
+- **Complete Pack ZIP (all 1,200 `.glb` files + catalogs + generator + website, 21.97 MB):**
+  [`3d-pack-complete-1200.zip` (Direct Download)](https://github.com/DR-Vibess/3d-PACK/raw/main/downloads/3d-pack-complete-1200.zip)
+- **Live Interactive 3D Preview Studio (GitHub Pages):**
+  [`https://dr-vibess.github.io/3d-PACK/`](https://dr-vibess.github.io/3d-PACK/)
 - **Structured Catalogs:**
   - [`catalog/characters.json`](./catalog/characters.json) — all 1,200 entries
   - [`catalog/characters.csv`](./catalog/characters.csv) — spreadsheet-ready table
   - [`catalog/monsters.json`](./catalog/monsters.json) / [`catalog/animals.json`](./catalog/animals.json) / [`catalog/humanoids.json`](./catalog/humanoids.json)
   - [`catalog/summary.json`](./catalog/summary.json) — full pack stats
+
+![Blender 4.0.2 Cycles Showcase Render](./docs/showcase.png)
 
 ---
 
